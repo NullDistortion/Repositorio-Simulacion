@@ -1,0 +1,31 @@
+# Bytecode y caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+ENV/
+
+# Variables de entorno
+.env
+.env.local
+
+# Caché de linters y pruebas
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos del sistema operativo
+Thumbs.db
+Desktop.ini
+.DS_Store
+*~
