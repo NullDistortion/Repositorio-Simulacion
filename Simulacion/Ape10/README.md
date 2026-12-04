@@ -4,7 +4,7 @@
 
 Implementación en **Python** para la generación, validación estadística y visualización de nueve distribuciones de probabilidad, correspondiente a la **Guía de Actividades Práctico-Experimentales Nro. 010** de la asignatura de **Simulación** (FEIRNNR — Carrera de Computación, Universidad Nacional de Loja).
 
-- **Propósito:** Generar $N = 10\,000$ muestras aleatorias por distribución, calcular media, varianza y desviación estándar (experimentales y teóricas), evaluar sus errores porcentuales y representar gráficamente cada comportamiento.
+- **Propósito:** Generar $N = 10\,000$ muestras aleatorias por distribución, calcular media, varianza y desviación estándar (experimentales y teóricas), evaluar sus errores porcentuales, reportar tasas de aceptación en distribuciones acotadas y representar gráficamente cada comportamiento.
 - **Problema Resuelto:** Centraliza bajo una arquitectura **MVC** combinada con los patrones **Factory** y **Strategy** nueve modelos probabilísticos (Uniforme, Beta, Erlang, Triangular, Exponencial, Gamma, Poisson, Johnson SB y Normal), permitiendo intercambiar el método de muestreo (Transformada Inversa o Aceptación-Rechazo) sin modificar las distribuciones ni las vistas.
 
 ---
@@ -13,7 +13,7 @@ Implementación en **Python** para la generación, validación estadística y vi
 
 - **Python 3.10+** (recomendado Python 3.12)
 - **NumPy (`>=1.26.0`):** Generación de números pseudoaleatorios (`default_rng`) y cálculo vectorial.
-- **SciPy (`>=1.11.0`):** Evaluación de distribuciones estadísticas (`beta`, `gamma`, `norm`, `johnsonsb`) y funciones especiales (`expit`).
+- **SciPy (`>=1.11.0`):** Evaluación de distribuciones estadísticas (`beta`, `gamma`, `norm`, `johnsonsb`, `triang`) y funciones especiales (`expit`).
 - **Matplotlib (`>=3.8.0`):** Construcción de histogramas normalizados, curvas de densidad (PDF), función de masa (PMF) y líneas de media.
 - **Pandas (`>=2.1.0`):** Soporte para procesamiento y organización de datos.
 
@@ -27,10 +27,10 @@ Implementación en **Python** para la generación, validación estadística y vi
 
 ### Pasos de Instalación
 
-1. Todos los comandos se ejecutan desde la raíz del proyecto (`APE10`):
+1. Todos los comandos se ejecutan desde la raíz del proyecto (`Ape10`):
 
 ```bash
-cd APE10
+cd Ape10
 ```
 
 2. Entorno virtual:
@@ -88,7 +88,8 @@ python Main.py
 Al ejecutarse, el programa:
 1. Genera $10\,000$ muestras por cada distribución mediante `TInverseGenerator`.
 2. Imprime en consola la tabla comparativa con media, varianza, desviación estándar y errores porcentuales.
-3. Abre nueve ventanas gráficas con el histograma normalizado (o empírico en Poisson), la curva teórica (PDF/PMF) y las líneas verticales de media teórica y experimental.
+3. Calcula e imprime las tasas de aceptación teóricas y experimentales (con propuesta uniforme $U(a, b)$) para las distribuciones acotadas **Triangular**, **Beta** y **Johnson SB**.
+4. Abre nueve ventanas gráficas con el histograma normalizado (o empírico en Poisson), la curva teórica (PDF/PMF) y las líneas verticales de media teórica y experimental.
 
 > Para guardar las gráficas en disco en formato `.png`, pasa el argumento `save_dir="graficas"` a `graphics_view.render(outputs, save_dir="graficas")` en `Main.py`.
 
@@ -109,6 +110,11 @@ Al ejecutarse, el programa:
 | Johnson SB    |     0.3980 |     0.3971 |     0.0406 |     0.0405 |     0.2015 |     0.2013 |     0.23% |     0.22% |
 | Normal        |    10.0000 |     9.9992 |     1.0000 |     0.9862 |     1.0000 |     0.9931 |     0.01% |     1.38% |
 +---------------+------------+------------+------------+------------+------------+------------+-----------+-----------+
+
+=== TASAS DE ACEPTACIÓN ===
+Triangular: eficiencia teórica 50.00 % | experimental 49.92 %
+Beta: eficiencia teórica 40.69 % | experimental 40.52 %
+Johnson SB: eficiencia teórica 55.78 % | experimental 56.02 %
 ```
 
 ---
@@ -116,7 +122,7 @@ Al ejecutarse, el programa:
 ## 6. Estructura del Proyecto
 
 ```text
-APE10/
+Ape10/
 ├── Controller/
 │   └── controller.py               # SimulationController y SimulationOutput
 ├── Factory/
@@ -144,7 +150,7 @@ APE10/
 │   ├── console_view.py             # Impresión formateada de la tabla comparativa
 │   └── graphics_view.py            # Gráficas con Matplotlib (histograma/PMF, PDF y medias)
 ├── .gitignore                      # Exclusión de entorno virtual, caché y carpeta graficas/
-├── Main.py                         # Punto de entrada principal
+├── Main.py                         # Punto de entrada y cálculo complementario de tasas de aceptación
 ├── README.md                       # Documentación del proyecto
 └── requirements.txt                # Dependencias del entorno virtual
 ```
@@ -154,16 +160,16 @@ APE10/
 ## 7. Información Adicional
 
 ### Cambio de Estrategia de Generación
-Por defecto, `Main.py` utiliza `TInverseGenerator`. Si se requiere ejecutar las distribuciones continuas mediante aceptación-rechazo, se puede inyectar `AcceptanceRejectionGenerator` desde `Service/acceptance_rejection.py` en `SimulationController` (teniendo en cuenta que no aplica a la distribución discreta `Poisson`).
+Por defecto, `Main.py` utiliza `TInverseGenerator` para las nueve distribuciones y ejecuta adicionalmente `tasas_aceptacion()` para reportar la eficiencia de aceptación-rechazo en Triangular, Beta y Johnson SB. Si se requiere ejecutar todas las distribuciones continuas mediante aceptación-rechazo desde el controlador, se puede inyectar `AcceptanceRejectionGenerator` (`Service/acceptance_rejection.py`) en `SimulationController` (teniendo en cuenta que no aplica a la distribución discreta `Poisson`).
 
 ### Datos Académicos y Autores
 - **Institución:** Universidad Nacional de Loja (UNL) — FEIRNNR, Carrera de Computación.
 - **Asignatura:** Simulación — Ciclo 5, Unidad 2.
 - **Docente:** José O. Guamán Q.
 - **Integrantes:**
+  - Richard Ariel Chamba Santin
   - Emilio Josue Flores Gallardo
   - Fernando Sebastian Patiño Diaz
-  - Richard Ariel Chamba Santin
   - Odalis Camila Rosillo Gaona
   - María del Cisne Valarezo Román
   - Francis Josue Valdiviezo Jimenez
